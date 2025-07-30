@@ -1,0 +1,9 @@
+{
+	"name": "Interns-DEV",
+	"location": "australiaeast",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "7dfadd77-6876-4af0-8c26-0d6a62a7399f",
+		"tenantId": "ef3b59df-4339-471f-b160-3ee6ce15c604"
+	}
+}

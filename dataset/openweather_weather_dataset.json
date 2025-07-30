@@ -1,0 +1,34 @@
+{
+	"name": "openweather_weather_dataset",
+	"properties": {
+		"description": "Current Weather API Dataset",
+		"linkedServiceName": {
+			"referenceName": "OpenWeather_API",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"lat": {
+				"type": "string"
+			},
+			"lon": {
+				"type": "string"
+			}
+		},
+		"folder": {
+			"name": "Cindy"
+		},
+		"annotations": [],
+		"type": "Json",
+		"typeProperties": {
+			"location": {
+				"type": "HttpServerLocation",
+				"relativeUrl": {
+					"value": "data/2.5/weather?lat=@{dataset().lat}&lon=@{dataset().lon}&appid=3e90240d46c90941d86ca5d4bcd7e644",
+					"type": "Expression"
+				}
+			}
+		},
+		"schema": {}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

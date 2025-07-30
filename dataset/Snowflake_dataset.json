@@ -1,0 +1,25 @@
+{
+	"name": "Snowflake_dataset",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "Snowflake_cindy",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "Cindy"
+		},
+		"annotations": [],
+		"type": "SnowflakeV2Table",
+		"schema": [
+			{
+				"name": "RAW_PAYLOAD",
+				"type": "VARIANT"
+			}
+		],
+		"typeProperties": {
+			"schema": "PUBLIC",
+			"table": "WEATHER_RAW"
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

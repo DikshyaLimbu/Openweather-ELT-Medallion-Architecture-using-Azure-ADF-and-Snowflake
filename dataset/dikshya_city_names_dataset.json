@@ -1,0 +1,33 @@
+{
+	"name": "dikshya_city_names_dataset",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "dikshya_blob_storage_account",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "Dikshya"
+		},
+		"annotations": [],
+		"type": "Json",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobStorageLocation",
+				"fileName": "city_names.json",
+				"container": "openweather"
+			}
+		},
+		"schema": {
+			"type": "object",
+			"properties": {
+				"city": {
+					"type": "string"
+				},
+				"country": {
+					"type": "string"
+				}
+			}
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

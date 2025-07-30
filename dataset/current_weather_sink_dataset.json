@@ -1,0 +1,20 @@
+{
+	"name": "current_weather_sink_dataset",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "snowkflake_openweather_db",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "Dikshya"
+		},
+		"annotations": [],
+		"type": "SnowflakeV2Table",
+		"schema": [],
+		"typeProperties": {
+			"schema": "BRONZE",
+			"table": "WEATHER_RAW"
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

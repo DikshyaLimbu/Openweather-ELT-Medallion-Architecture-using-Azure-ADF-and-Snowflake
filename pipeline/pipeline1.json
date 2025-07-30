@@ -1,0 +1,134 @@
+{
+	"name": "pipeline1",
+	"properties": {
+		"activities": [
+			{
+				"name": "Copy data",
+				"type": "Copy",
+				"dependsOn": [
+					{
+						"activity": "Get_Coordinate",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "JsonSource",
+						"storeSettings": {
+							"type": "HttpReadSettings",
+							"requestMethod": "GET"
+						},
+						"formatSettings": {
+							"type": "JsonReadSettings"
+						}
+					},
+					"sink": {
+						"type": "SnowflakeV2Sink",
+						"preCopyScript": "CREATE TABLE IF NOT EXISTS OPENWEATHER_DB.PUBLIC\n.WEATHER_RAW (\n  RAW_DATA VARIANT,\n  WEATHER_TIMESTAMP NUMBER(10,0)\n);",
+						"importSettings": {
+							"type": "SnowflakeImportCopyCommand"
+						}
+					},
+					"enableStaging": true,
+					"stagingSettings": {
+						"linkedServiceName": {
+							"referenceName": "AzureBlobStorage_CC",
+							"type": "LinkedServiceReference"
+						},
+						"path": "cindy-data/api/current_weather"
+					},
+					"translator": {
+						"type": "TabularTranslator",
+						"mappings": [
+							{
+								"source": {
+									"path": "$"
+								},
+								"sink": {
+									"name": "RAW_DATA"
+								}
+							},
+							{
+								"source": {
+									"path": "$['dt']"
+								},
+								"sink": {
+									"name": "WEATHER_TIMESTAMP"
+								}
+							}
+						],
+						"mapComplexValuesToString": true
+					}
+				},
+				"inputs": [
+					{
+						"referenceName": "openweather_weather_dataset",
+						"type": "DatasetReference",
+						"parameters": {
+							"lat": {
+								"value": "@activity('Get_Coordinate').output.firstRow.lat\n",
+								"type": "Expression"
+							},
+							"lon": {
+								"value": "@activity('Get_Coordinate').output.firstRow.lon\n",
+								"type": "Expression"
+							}
+						}
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "Snowflake_dataset",
+						"type": "DatasetReference"
+					}
+				]
+			},
+			{
+				"name": "Get_Coordinate",
+				"description": "do a test for city name (Sydney)\n   ↓\n[Lookup] use Geocoding API\n   ↓ extract lat/lon\n[Copy Data] use Weather API，and lat/lon check the weather and get into Snowflake",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "JsonSource",
+						"storeSettings": {
+							"type": "HttpReadSettings",
+							"requestMethod": "GET"
+						},
+						"formatSettings": {
+							"type": "JsonReadSettings"
+						}
+					},
+					"dataset": {
+						"referenceName": "openweather_geocoding_dataset",
+						"type": "DatasetReference"
+					}
+				}
+			}
+		],
+		"folder": {
+			"name": "Cindy"
+		},
+		"annotations": [],
+		"lastPublishTime": "2025-07-27T14:49:17Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

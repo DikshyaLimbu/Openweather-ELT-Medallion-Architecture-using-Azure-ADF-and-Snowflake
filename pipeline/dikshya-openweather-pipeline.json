@@ -1,0 +1,175 @@
+{
+	"name": "dikshya-openweather-pipeline",
+	"properties": {
+		"activities": [
+			{
+				"name": "LookupCities",
+				"description": "Look up cities from json blob file",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "JsonSource",
+						"storeSettings": {
+							"type": "AzureBlobStorageReadSettings",
+							"recursive": true,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "JsonReadSettings"
+						}
+					},
+					"dataset": {
+						"referenceName": "dikshya_city_names_dataset",
+						"type": "DatasetReference"
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "ForEachCityName",
+				"description": "For each city name, get geocode, poll weather data, and append it to weather_raw table",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "LookupCities",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('LookupCities').output.value",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "GetGeocode",
+							"description": "Get latitude and longitude of each city_name,country_name code",
+							"type": "WebActivity",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"method": "GET",
+								"url": {
+									"value": "@concat(\n  'https://api.openweathermap.org/geo/1.0/direct?q=',\n  replace(item().city,' ','%20'),',',\n  item().country,\n  '&limit=1&appid=',\n  pipeline().parameters.api_key\n)",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "GetWeatherData",
+							"description": "Copy Data from Https Api to Azure blob storage",
+							"type": "Copy",
+							"dependsOn": [
+								{
+									"activity": "GetGeocode",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "JsonSource",
+									"storeSettings": {
+										"type": "HttpReadSettings",
+										"requestMethod": "GET"
+									},
+									"formatSettings": {
+										"type": "JsonReadSettings"
+									}
+								},
+								"sink": {
+									"type": "JsonSink",
+									"storeSettings": {
+										"type": "AzureBlobStorageWriteSettings",
+										"copyBehavior": "MergeFiles"
+									},
+									"formatSettings": {
+										"type": "JsonWriteSettings",
+										"filePattern": "arrayOfObjects"
+									}
+								},
+								"enableStaging": false
+							},
+							"inputs": [
+								{
+									"referenceName": "source_dataset",
+									"type": "DatasetReference",
+									"parameters": {
+										"lat": {
+											"value": "@string(json(activity('GetGeocode').output.Response)[0].lat)",
+											"type": "Expression"
+										},
+										"lon": {
+											"value": "@string(json(activity('GetGeocode').output.Response)[0].lon)",
+											"type": "Expression"
+										},
+										"appid": {
+											"value": "@pipeline().parameters.api_key",
+											"type": "Expression"
+										}
+									}
+								}
+							],
+							"outputs": [
+								{
+									"referenceName": "sink_blob_dataset",
+									"type": "DatasetReference",
+									"parameters": {
+										"folderPath": {
+											"value": "@concat('raw/', item().city)",
+											"type": "Expression"
+										},
+										"fileName": {
+											"value": "@concat(item().city, '_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'), '.json')",
+											"type": "Expression"
+										}
+									}
+								}
+							]
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"api_key": {
+				"type": "string",
+				"defaultValue": "80524760b2e8ed9430afa774663440d3"
+			}
+		},
+		"folder": {
+			"name": "Dikshya"
+		},
+		"annotations": [],
+		"lastPublishTime": "2025-07-28T07:27:30Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

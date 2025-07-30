@@ -1,0 +1,66 @@
+{
+	"name": "openweather_pipeline",
+	"properties": {
+		"activities": [
+			{
+				"name": "Openweather_snowflake",
+				"description": "copy data from source openweather on call 3.0 to sink snowflake",
+				"type": "Copy",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "JsonSource",
+						"storeSettings": {
+							"type": "HttpReadSettings",
+							"requestMethod": "GET"
+						},
+						"formatSettings": {
+							"type": "JsonReadSettings"
+						}
+					},
+					"sink": {
+						"type": "SnowflakeV2Sink",
+						"preCopyScript": "CREATE TABLE IF NOT EXISTS openweather.public.current_weather (\n  raw_data VARIANT\n);",
+						"importSettings": {
+							"type": "SnowflakeImportCopyCommand"
+						}
+					},
+					"enableStaging": true,
+					"stagingSettings": {
+						"linkedServiceName": {
+							"referenceName": "azure_blob_storage",
+							"type": "LinkedServiceReference"
+						},
+						"path": "dikshya-openweather-data/current-weather"
+					}
+				},
+				"inputs": [
+					{
+						"referenceName": "openweather_geocoding_dataset",
+						"type": "DatasetReference"
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "Snowflake_dataset",
+						"type": "DatasetReference"
+					}
+				]
+			}
+		],
+		"folder": {
+			"name": "Cindy"
+		},
+		"annotations": [],
+		"lastPublishTime": "2025-07-27T09:33:17Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

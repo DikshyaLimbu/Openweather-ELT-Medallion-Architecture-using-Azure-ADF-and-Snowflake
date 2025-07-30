@@ -1,0 +1,25 @@
+{
+	"name": "staging_data",
+	"properties": {
+		"description": "use to intermediate save the openweather data to filter activity",
+		"linkedServiceName": {
+			"referenceName": "AzureBlobStorage_CC",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "Cindy"
+		},
+		"annotations": [],
+		"type": "Json",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobStorageLocation",
+				"fileName": "staging_data",
+				"folderPath": "api",
+				"container": "cindy-data"
+			}
+		},
+		"schema": {}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

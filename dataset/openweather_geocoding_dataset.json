@@ -1,0 +1,26 @@
+{
+	"name": "openweather_geocoding_dataset",
+	"properties": {
+		"description": "Create HTTP Dataset for source",
+		"linkedServiceName": {
+			"referenceName": "OpenWeather_API",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "Cindy"
+		},
+		"annotations": [],
+		"type": "Json",
+		"typeProperties": {
+			"location": {
+				"type": "HttpServerLocation",
+				"relativeUrl": {
+					"value": "geo/1.0/direct?q=Sydney,AU&limit=1&appid=3e90240d46c90941d86ca5d4bcd7e644\n",
+					"type": "Expression"
+				}
+			}
+		},
+		"schema": {}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

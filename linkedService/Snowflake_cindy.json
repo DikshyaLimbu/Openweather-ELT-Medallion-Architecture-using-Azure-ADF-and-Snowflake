@@ -1,0 +1,18 @@
+{
+	"name": "Snowflake_cindy",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"description": "Snowflake Linked Service: Set up connection to your Snowflake instance.",
+		"annotations": [],
+		"type": "SnowflakeV2",
+		"typeProperties": {
+			"authenticationType": "Basic",
+			"accountIdentifier": "DHBZIMZ-CX83484",
+			"user": "WCINDY",
+			"database": "OpenWeather_db",
+			"warehouse": "openweather_wh",
+			"encryptedCredential": "ew0KICAiVmVyc2lvbiI6ICIyMDE3LTExLTMwIiwNCiAgIlByb3RlY3Rpb25Nb2RlIjogIktleSIsDQogICJTZWNyZXRDb250ZW50VHlwZSI6ICJQbGFpbnRleHQiLA0KICAiQ3JlZGVudGlhbElkIjogIkRBVEFGQUNUT1JZQDFGQjRCMUMxLTg2RUMtNDcwMS04MDM1LTVFODYwM0FFQjQ5MF8xODlhOTliNi0yZDkwLTRjNTEtYWZjMi1mNmMzZmY2ZTRhNjIiDQp9"
+		},
+		"version": "1.1"
+	}
+}
