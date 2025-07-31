@@ -1,0 +1,75 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "Interns-DEV"
+		},
+		"OpenWeather_API_password": {
+			"value": ""
+		},
+		"OpenWeather_OneCall 3_password": {
+			"value": ""
+		},
+		"Snowflake_cindy_password": {
+			"value": ""
+		},
+		"openweatherapi_password": {
+			"value": ""
+		},
+		"rest_source_password": {
+			"value": ""
+		},
+		"snowkflake_openweather_db_password": {
+			"value": ""
+		},
+		"AzureBlobStorage_CC_sasUri": {
+			"value": ""
+		},
+		"OpenWeather_API_properties_typeProperties_url": {
+			"value": "https://api.openweathermap.org/"
+		},
+		"OpenWeather_API_properties_typeProperties_userName": {
+			"value": "Cindychen"
+		},
+		"OpenWeather_OneCall 3_properties_typeProperties_url": {
+			"value": "https://api.openweathermap.org/data/3.0/"
+		},
+		"OpenWeather_OneCall 3_properties_typeProperties_userName": {
+			"value": "Cindychen"
+		},
+		"Snowflake_cindy_properties_typeProperties_database": {
+			"value": "OpenWeather_db"
+		},
+		"azure_blob_storage_sasUri": {
+			"value": ""
+		},
+		"dikshya_blob_storage_account_sasUri": {
+			"value": ""
+		},
+		"openweatherapi_properties_typeProperties_url": {
+			"value": "https://api.openweathermap.org"
+		},
+		"openweatherapi_properties_typeProperties_userName": {
+			"value": "dikshyalimbu"
+		},
+		"rest_source_properties_typeProperties_url": {
+			"value": "https://api.openweathermap.org/"
+		},
+		"rest_source_properties_typeProperties_userName": {
+			"value": "dikshyalimbu"
+		},
+		"snowkflake_openweather_db_properties_typeProperties_database": {
+			"value": "openweather"
+		},
+		"trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_appid": {
+			"value": "80524760b2e8ed9430afa774663440d3"
+		},
+		"trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_city_names": {
+			"value": [
+				"Sydney,AU",
+				"Melbourne,AU"
+			]
+		}
+	}
+}

@@ -1,0 +1,212 @@
+{
+	"$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"type": "string",
+			"metadata": "Data Factory name",
+			"defaultValue": "Interns-DEV"
+		},
+		"OpenWeather_API_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'OpenWeather_API'"
+		},
+		"OpenWeather_OneCall 3_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'OpenWeather_OneCall 3'"
+		},
+		"Snowflake_cindy_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'Snowflake_cindy'"
+		},
+		"openweatherapi_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'openweatherapi'"
+		},
+		"rest_source_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'rest_source'"
+		},
+		"snowkflake_openweather_db_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'snowkflake_openweather_db'"
+		},
+		"AzureBlobStorage_CC_sasUri": {
+			"type": "secureString",
+			"metadata": "Secure string for 'sasUri' of 'AzureBlobStorage_CC'"
+		},
+		"OpenWeather_API_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://api.openweathermap.org/"
+		},
+		"OpenWeather_API_properties_typeProperties_userName": {
+			"type": "string",
+			"defaultValue": "Cindychen"
+		},
+		"OpenWeather_OneCall 3_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://api.openweathermap.org/data/3.0/"
+		},
+		"OpenWeather_OneCall 3_properties_typeProperties_userName": {
+			"type": "string",
+			"defaultValue": "Cindychen"
+		},
+		"Snowflake_cindy_properties_typeProperties_database": {
+			"type": "string",
+			"defaultValue": "OpenWeather_db"
+		},
+		"azure_blob_storage_sasUri": {
+			"type": "secureString",
+			"metadata": "Secure string for 'sasUri' of 'azure_blob_storage'"
+		},
+		"dikshya_blob_storage_account_sasUri": {
+			"type": "secureString",
+			"metadata": "Secure string for 'sasUri' of 'dikshya_blob_storage_account'"
+		},
+		"openweatherapi_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://api.openweathermap.org"
+		},
+		"openweatherapi_properties_typeProperties_userName": {
+			"type": "string",
+			"defaultValue": "dikshyalimbu"
+		},
+		"rest_source_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://api.openweathermap.org/"
+		},
+		"rest_source_properties_typeProperties_userName": {
+			"type": "string",
+			"defaultValue": "dikshyalimbu"
+		},
+		"snowkflake_openweather_db_properties_typeProperties_database": {
+			"type": "string",
+			"defaultValue": "openweather"
+		},
+		"trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_appid": {
+			"type": "string",
+			"defaultValue": "80524760b2e8ed9430afa774663440d3"
+		},
+		"trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_city_names": {
+			"type": "array",
+			"defaultValue": [
+				"Sydney,AU",
+				"Melbourne,AU"
+			]
+		},
+		"containerUri": {
+			"type": "string",
+			"metadata": "URI to storage account containing linked ARM templates"
+		},
+		"containerSasToken": {
+			"type": "string",
+			"metadata": "Sas token to storage account containing linked ARM templates"
+		}
+	},
+	"variables": {
+		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+	},
+	"resources": [
+		{
+			"name": "Interns-DEV_ArmTemplate_0",
+			"type": "Microsoft.Resources/deployments",
+			"apiVersion": "2024-03-01",
+			"properties": {
+				"mode": "incremental",
+				"templateLink": {
+					"uri": "[concat(parameters('containerUri'), '/ArmTemplate_0.json', parameters('containerSasToken'))]",
+					"contentVersion": "1.0.0.0"
+				},
+				"parameters": {
+					"factoryName": {
+						"value": "[parameters('factoryName')]"
+					},
+					"OpenWeather_API_password": {
+						"value": "[parameters('OpenWeather_API_password')]"
+					},
+					"OpenWeather_OneCall 3_password": {
+						"value": "[parameters('OpenWeather_OneCall 3_password')]"
+					},
+					"Snowflake_cindy_password": {
+						"value": "[parameters('Snowflake_cindy_password')]"
+					},
+					"openweatherapi_password": {
+						"value": "[parameters('openweatherapi_password')]"
+					},
+					"rest_source_password": {
+						"value": "[parameters('rest_source_password')]"
+					},
+					"snowkflake_openweather_db_password": {
+						"value": "[parameters('snowkflake_openweather_db_password')]"
+					},
+					"AzureBlobStorage_CC_sasUri": {
+						"value": "[parameters('AzureBlobStorage_CC_sasUri')]"
+					},
+					"OpenWeather_API_properties_typeProperties_url": {
+						"value": "[parameters('OpenWeather_API_properties_typeProperties_url')]"
+					},
+					"OpenWeather_API_properties_typeProperties_userName": {
+						"value": "[parameters('OpenWeather_API_properties_typeProperties_userName')]"
+					},
+					"OpenWeather_OneCall 3_properties_typeProperties_url": {
+						"value": "[parameters('OpenWeather_OneCall 3_properties_typeProperties_url')]"
+					},
+					"OpenWeather_OneCall 3_properties_typeProperties_userName": {
+						"value": "[parameters('OpenWeather_OneCall 3_properties_typeProperties_userName')]"
+					},
+					"Snowflake_cindy_properties_typeProperties_database": {
+						"value": "[parameters('Snowflake_cindy_properties_typeProperties_database')]"
+					},
+					"azure_blob_storage_sasUri": {
+						"value": "[parameters('azure_blob_storage_sasUri')]"
+					},
+					"dikshya_blob_storage_account_sasUri": {
+						"value": "[parameters('dikshya_blob_storage_account_sasUri')]"
+					},
+					"openweatherapi_properties_typeProperties_url": {
+						"value": "[parameters('openweatherapi_properties_typeProperties_url')]"
+					},
+					"openweatherapi_properties_typeProperties_userName": {
+						"value": "[parameters('openweatherapi_properties_typeProperties_userName')]"
+					},
+					"rest_source_properties_typeProperties_url": {
+						"value": "[parameters('rest_source_properties_typeProperties_url')]"
+					},
+					"rest_source_properties_typeProperties_userName": {
+						"value": "[parameters('rest_source_properties_typeProperties_userName')]"
+					},
+					"snowkflake_openweather_db_properties_typeProperties_database": {
+						"value": "[parameters('snowkflake_openweather_db_properties_typeProperties_database')]"
+					}
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "Interns-DEV_ArmTemplate_1",
+			"type": "Microsoft.Resources/deployments",
+			"apiVersion": "2024-03-01",
+			"properties": {
+				"mode": "incremental",
+				"templateLink": {
+					"uri": "[concat(parameters('containerUri'), '/ArmTemplate_1.json', parameters('containerSasToken'))]",
+					"contentVersion": "1.0.0.0"
+				},
+				"parameters": {
+					"factoryName": {
+						"value": "[parameters('factoryName')]"
+					},
+					"trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_appid": {
+						"value": "[parameters('trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_appid')]"
+					},
+					"trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_city_names": {
+						"value": "[parameters('trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_city_names')]"
+					}
+				}
+			},
+			"dependsOn": [
+				"[resourceId('Microsoft.Resources/deployments', 'Interns-DEV_ArmTemplate_0')]"
+			]
+		}
+	]
+}

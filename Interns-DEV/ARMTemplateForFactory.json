@@ -1,0 +1,1367 @@
+{
+	"$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"type": "string",
+			"metadata": "Data Factory name",
+			"defaultValue": "Interns-DEV"
+		},
+		"OpenWeather_API_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'OpenWeather_API'"
+		},
+		"OpenWeather_OneCall 3_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'OpenWeather_OneCall 3'"
+		},
+		"Snowflake_cindy_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'Snowflake_cindy'"
+		},
+		"openweatherapi_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'openweatherapi'"
+		},
+		"rest_source_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'rest_source'"
+		},
+		"snowkflake_openweather_db_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'snowkflake_openweather_db'"
+		},
+		"AzureBlobStorage_CC_sasUri": {
+			"type": "secureString",
+			"metadata": "Secure string for 'sasUri' of 'AzureBlobStorage_CC'"
+		},
+		"OpenWeather_API_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://api.openweathermap.org/"
+		},
+		"OpenWeather_API_properties_typeProperties_userName": {
+			"type": "string",
+			"defaultValue": "Cindychen"
+		},
+		"OpenWeather_OneCall 3_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://api.openweathermap.org/data/3.0/"
+		},
+		"OpenWeather_OneCall 3_properties_typeProperties_userName": {
+			"type": "string",
+			"defaultValue": "Cindychen"
+		},
+		"Snowflake_cindy_properties_typeProperties_database": {
+			"type": "string",
+			"defaultValue": "OpenWeather_db"
+		},
+		"azure_blob_storage_sasUri": {
+			"type": "secureString",
+			"metadata": "Secure string for 'sasUri' of 'azure_blob_storage'"
+		},
+		"dikshya_blob_storage_account_sasUri": {
+			"type": "secureString",
+			"metadata": "Secure string for 'sasUri' of 'dikshya_blob_storage_account'"
+		},
+		"openweatherapi_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://api.openweathermap.org"
+		},
+		"openweatherapi_properties_typeProperties_userName": {
+			"type": "string",
+			"defaultValue": "dikshyalimbu"
+		},
+		"rest_source_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://api.openweathermap.org/"
+		},
+		"rest_source_properties_typeProperties_userName": {
+			"type": "string",
+			"defaultValue": "dikshyalimbu"
+		},
+		"snowkflake_openweather_db_properties_typeProperties_database": {
+			"type": "string",
+			"defaultValue": "openweather"
+		},
+		"trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_appid": {
+			"type": "string",
+			"defaultValue": "80524760b2e8ed9430afa774663440d3"
+		},
+		"trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_city_names": {
+			"type": "array",
+			"defaultValue": [
+				"Sydney,AU",
+				"Melbourne,AU"
+			]
+		}
+	},
+	"variables": {
+		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+	},
+	"resources": [
+		{
+			"name": "[concat(parameters('factoryName'), '/dikshya-openweather-pipeline')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "LookupCities",
+						"description": "Look up cities from json blob file",
+						"type": "Lookup",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "JsonSource",
+								"storeSettings": {
+									"type": "AzureBlobStorageReadSettings",
+									"recursive": true,
+									"enablePartitionDiscovery": false
+								},
+								"formatSettings": {
+									"type": "JsonReadSettings"
+								}
+							},
+							"dataset": {
+								"referenceName": "dikshya_city_names_dataset",
+								"type": "DatasetReference",
+								"parameters": {}
+							},
+							"firstRowOnly": false
+						}
+					},
+					{
+						"name": "ForEachCityName",
+						"description": "For each city name, get geocode, poll weather data, and append it to weather_raw table",
+						"type": "ForEach",
+						"dependsOn": [
+							{
+								"activity": "LookupCities",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"userProperties": [],
+						"typeProperties": {
+							"items": {
+								"value": "@activity('LookupCities').output.value",
+								"type": "Expression"
+							},
+							"activities": [
+								{
+									"name": "GetGeocode",
+									"description": "Get latitude and longitude of each city_name,country_name code",
+									"type": "WebActivity",
+									"dependsOn": [],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"method": "GET",
+										"headers": {},
+										"url": {
+											"value": "@concat(\n  'https://api.openweathermap.org/geo/1.0/direct?q=',\n  replace(item().city,' ','%20'),',',\n  item().country,\n  '&limit=1&appid=',\n  pipeline().parameters.api_key\n)",
+											"type": "Expression"
+										}
+									}
+								},
+								{
+									"name": "GetWeatherData",
+									"description": "Copy Data from Https Api to Azure blob storage",
+									"type": "Copy",
+									"dependsOn": [
+										{
+											"activity": "GetGeocode",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"source": {
+											"type": "JsonSource",
+											"storeSettings": {
+												"type": "HttpReadSettings",
+												"requestMethod": "GET"
+											},
+											"formatSettings": {
+												"type": "JsonReadSettings"
+											}
+										},
+										"sink": {
+											"type": "JsonSink",
+											"storeSettings": {
+												"type": "AzureBlobStorageWriteSettings",
+												"copyBehavior": "MergeFiles"
+											},
+											"formatSettings": {
+												"type": "JsonWriteSettings",
+												"filePattern": "arrayOfObjects"
+											}
+										},
+										"enableStaging": false
+									},
+									"inputs": [
+										{
+											"referenceName": "source_dataset",
+											"type": "DatasetReference",
+											"parameters": {
+												"lat": {
+													"value": "@string(json(activity('GetGeocode').output.Response)[0].lat)",
+													"type": "Expression"
+												},
+												"lon": {
+													"value": "@string(json(activity('GetGeocode').output.Response)[0].lon)",
+													"type": "Expression"
+												},
+												"appid": {
+													"value": "@pipeline().parameters.api_key",
+													"type": "Expression"
+												}
+											}
+										}
+									],
+									"outputs": [
+										{
+											"referenceName": "sink_blob_dataset",
+											"type": "DatasetReference",
+											"parameters": {
+												"folderPath": {
+													"value": "@concat('raw/', item().city)",
+													"type": "Expression"
+												},
+												"fileName": {
+													"value": "@concat(item().city, '_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'), '.json')",
+													"type": "Expression"
+												}
+											}
+										}
+									]
+								}
+							]
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"api_key": {
+						"type": "string",
+						"defaultValue": "80524760b2e8ed9430afa774663440d3"
+					}
+				},
+				"folder": {
+					"name": "Dikshya"
+				},
+				"annotations": [],
+				"lastPublishTime": "2025-07-28T07:27:30Z"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/dikshya_city_names_dataset')]",
+				"[concat(variables('factoryId'), '/datasets/source_dataset')]",
+				"[concat(variables('factoryId'), '/datasets/sink_blob_dataset')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/geocode-pipeline')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "for_each_city_name",
+						"description": "For each city name, get geocode, poll weather data, and append it to weather_raw table",
+						"type": "ForEach",
+						"dependsOn": [],
+						"userProperties": [],
+						"typeProperties": {
+							"items": {
+								"value": "@pipeline().parameters.city_names",
+								"type": "Expression"
+							},
+							"activities": [
+								{
+									"name": "GetGeocode",
+									"description": "Get latitude and longitude of each city_name,country_name code",
+									"type": "WebActivity",
+									"dependsOn": [],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 1,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"method": "GET",
+										"headers": {},
+										"url": {
+											"value": "@concat(\n  'https://api.openweathermap.org/geo/1.0/direct?q=',\n  item(),\n  '&limit=1&appid=',\n  pipeline().parameters.appid\n)",
+											"type": "Expression"
+										}
+									}
+								},
+								{
+									"name": "GetWeatherData",
+									"description": "Copy latest weather data to stage table weather_stage",
+									"type": "Copy",
+									"dependsOn": [
+										{
+											"activity": "GetGeocode",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 1,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"source": {
+											"type": "JsonSource",
+											"storeSettings": {
+												"type": "HttpReadSettings",
+												"requestMethod": "GET"
+											},
+											"formatSettings": {
+												"type": "JsonReadSettings"
+											}
+										},
+										"sink": {
+											"type": "SnowflakeV2Sink",
+											"preCopyScript": "CREATE OR REPLACE TABLE openweather.public.weather_stage (\n  city_name STRING,\n  weather_timestamp TIMESTAMP_NTZ,\n  raw_json VARIANT\n);",
+											"importSettings": {
+												"type": "SnowflakeImportCopyCommand"
+											}
+										},
+										"enableStaging": true,
+										"stagingSettings": {
+											"linkedServiceName": {
+												"referenceName": "azure_blob_storage",
+												"type": "LinkedServiceReference"
+											},
+											"path": "dikshya-openweather-stage/temp"
+										},
+										"translator": {
+											"type": "TabularTranslator",
+											"mappings": [
+												{
+													"source": {
+														"path": "$['name']"
+													},
+													"sink": {
+														"name": "city_name"
+													}
+												},
+												{
+													"source": {
+														"path": "$['dt']"
+													},
+													"sink": {
+														"name": "weather_timestamp"
+													}
+												},
+												{
+													"source": {
+														"path": "$"
+													},
+													"sink": {
+														"name": "raw_json"
+													}
+												}
+											],
+											"collectionReference": "",
+											"mapComplexValuesToString": true
+										}
+									},
+									"inputs": [
+										{
+											"referenceName": "source_dataset",
+											"type": "DatasetReference",
+											"parameters": {
+												"lat": {
+													"value": "@string(json(activity('GetGeocode').output.Response)[0].lat)",
+													"type": "Expression"
+												},
+												"lon": {
+													"value": "@string(json(activity('GetGeocode').output.Response)[0].lon)",
+													"type": "Expression"
+												},
+												"appid": {
+													"value": "@pipeline().parameters.appid",
+													"type": "Expression"
+												}
+											}
+										}
+									],
+									"outputs": [
+										{
+											"referenceName": "current_weather_sink_dataset",
+											"type": "DatasetReference",
+											"parameters": {}
+										}
+									]
+								},
+								{
+									"name": "CopyDataToWeatherRaw",
+									"description": "Merge only latest data into weather_raw and truncate the weather_stage",
+									"type": "Script",
+									"dependsOn": [
+										{
+											"activity": "GetWeatherData",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"linkedServiceName": {
+										"referenceName": "snowkflake_openweather_db",
+										"type": "LinkedServiceReference"
+									},
+									"typeProperties": {
+										"scripts": [
+											{
+												"type": "Query",
+												"text": {
+													"value": "MERGE INTO openweather.bronze.weather_raw AS t\nUSING openweather.public.weather_stage AS s\nON t.city_name = s.city_name\n   AND t.weather_timestamp = s.weather_timestamp\nWHEN NOT MATCHED THEN\n  INSERT (city_name, weather_timestamp, raw_json)\n  VALUES (s.city_name, s.weather_timestamp, s.raw_json);\n\nTRUNCATE TABLE openweather.public.weather_stage;",
+													"type": "Expression"
+												}
+											}
+										],
+										"scriptBlockExecutionTimeout": "02:00:00"
+									}
+								}
+							]
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"appid": {
+						"type": "string",
+						"defaultValue": "80524760b2e8ed9430afa774663440d3"
+					},
+					"city_names": {
+						"type": "array",
+						"defaultValue": [
+							"Sydney,AU",
+							"Melbourne,AU"
+						]
+					}
+				},
+				"variables": {
+					"failure_log": {
+						"type": "String"
+					}
+				},
+				"folder": {
+					"name": "Dikshya"
+				},
+				"annotations": [],
+				"lastPublishTime": "2025-07-28T07:27:30Z"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/source_dataset')]",
+				"[concat(variables('factoryId'), '/datasets/current_weather_sink_dataset')]",
+				"[concat(variables('factoryId'), '/linkedServices/snowkflake_openweather_db')]",
+				"[concat(variables('factoryId'), '/linkedServices/azure_blob_storage')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/openweather_pipeline')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "ForEach_Cities",
+						"description": "dynamically using a ForEach loop over city objects (defined inline or as a pipeline variable)",
+						"type": "ForEach",
+						"dependsOn": [
+							{
+								"activity": "Get_Cities",
+								"dependencyConditions": [
+									"Completed"
+								]
+							}
+						],
+						"userProperties": [],
+						"typeProperties": {
+							"items": {
+								"value": "@activity('Get_Cities').output.value\n",
+								"type": "Expression"
+							},
+							"activities": [
+								{
+									"name": "Get_Geocoding_Data",
+									"description": "Geocoding API get lat/lon through cities names",
+									"type": "WebActivity",
+									"dependsOn": [],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"method": "GET",
+										"headers": {},
+										"url": {
+											"value": "@concat(   'https://api.openweathermap.org/geo/1.0/direct?q=',   item().city,   '&limit=1&appid=3e90240d46c90941d86ca5d4bcd7e644' )",
+											"type": "Expression"
+										}
+									}
+								},
+								{
+									"name": "Get_Weather_Data",
+									"description": "get the current weather data API using parametes: lat, lon, and appid; sink the data into blob storage for intermediate saving table",
+									"type": "Copy",
+									"dependsOn": [
+										{
+											"activity": "Get_Geocoding_Data",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"source": {
+											"type": "JsonSource",
+											"storeSettings": {
+												"type": "HttpReadSettings",
+												"requestMethod": "GET"
+											},
+											"formatSettings": {
+												"type": "JsonReadSettings"
+											}
+										},
+										"sink": {
+											"type": "JsonSink",
+											"storeSettings": {
+												"type": "AzureBlobStorageWriteSettings"
+											},
+											"formatSettings": {
+												"type": "JsonWriteSettings"
+											}
+										},
+										"enableStaging": false
+									},
+									"inputs": [
+										{
+											"referenceName": "openweather_weather_dataset",
+											"type": "DatasetReference",
+											"parameters": {
+												"lat": {
+													"value": "@string(json(activity('Get_Geocoding_Data').output.Response)[0].lat)\n",
+													"type": "Expression"
+												},
+												"lon": {
+													"value": "@string(json(activity('Get_Geocoding_Data').output.Response)[0].lon)\n",
+													"type": "Expression"
+												},
+												"appid": "@pipeline().parameters.api_key"
+											}
+										}
+									],
+									"outputs": [
+										{
+											"referenceName": "Blob_city_weather",
+											"type": "DatasetReference",
+											"parameters": {
+												"folder_path": "@concat('weather/raw/', toLower(item().city))",
+												"file_name": "@concat(formatDateTime(utcnow(), 'yyyyMMdd_HHmm'), '.json')"
+											}
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"name": "Get_Cities",
+						"description": "look up cities from list",
+						"type": "Lookup",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "JsonSource",
+								"storeSettings": {
+									"type": "AzureBlobStorageReadSettings",
+									"recursive": true,
+									"enablePartitionDiscovery": false
+								},
+								"formatSettings": {
+									"type": "JsonReadSettings"
+								}
+							},
+							"dataset": {
+								"referenceName": "Blob_Citylist",
+								"type": "DatasetReference",
+								"parameters": {}
+							},
+							"firstRowOnly": false
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"api_key": {
+						"type": "string",
+						"defaultValue": "3e90240d46c90941d86ca5d4bcd7e644"
+					}
+				},
+				"folder": {
+					"name": "Cindy"
+				},
+				"annotations": [],
+				"lastPublishTime": "2025-07-27T09:33:17Z"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/Blob_Citylist')]",
+				"[concat(variables('factoryId'), '/datasets/openweather_weather_dataset')]",
+				"[concat(variables('factoryId'), '/datasets/Blob_city_weather')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/pipeline1')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "Copy data",
+						"type": "Copy",
+						"dependsOn": [
+							{
+								"activity": "Get_Coordinate",
+								"dependencyConditions": [
+									"Completed"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "JsonSource",
+								"storeSettings": {
+									"type": "HttpReadSettings",
+									"requestMethod": "GET"
+								},
+								"formatSettings": {
+									"type": "JsonReadSettings"
+								}
+							},
+							"sink": {
+								"type": "SnowflakeV2Sink",
+								"preCopyScript": "CREATE TABLE IF NOT EXISTS OPENWEATHER_DB.PUBLIC\n.WEATHER_RAW (\n  RAW_DATA VARIANT,\n  WEATHER_TIMESTAMP NUMBER(10,0)\n);",
+								"importSettings": {
+									"type": "SnowflakeImportCopyCommand"
+								}
+							},
+							"enableStaging": true,
+							"stagingSettings": {
+								"linkedServiceName": {
+									"referenceName": "AzureBlobStorage_CC",
+									"type": "LinkedServiceReference"
+								},
+								"path": "cindy-data/api/current_weather"
+							},
+							"translator": {
+								"type": "TabularTranslator",
+								"mappings": [
+									{
+										"source": {
+											"path": "$"
+										},
+										"sink": {
+											"name": "RAW_DATA"
+										}
+									},
+									{
+										"source": {
+											"path": "$['dt']"
+										},
+										"sink": {
+											"name": "WEATHER_TIMESTAMP"
+										}
+									}
+								],
+								"mapComplexValuesToString": true
+							}
+						},
+						"inputs": [
+							{
+								"referenceName": "openweather_weather_dataset",
+								"type": "DatasetReference",
+								"parameters": {
+									"lat": {
+										"value": "@activity('Get_Coordinate').output.firstRow.lat\n",
+										"type": "Expression"
+									},
+									"lon": {
+										"value": "@activity('Get_Coordinate').output.firstRow.lon\n",
+										"type": "Expression"
+									},
+									"appid": "@pipeline().parameters.api_key"
+								}
+							}
+						],
+						"outputs": [
+							{
+								"referenceName": "Snowflake_dataset",
+								"type": "DatasetReference",
+								"parameters": {}
+							}
+						]
+					},
+					{
+						"name": "Get_Coordinate",
+						"description": "do a test for city name (Sydney)\n   ↓\n[Lookup] use Geocoding API\n   ↓ extract lat/lon\n[Copy Data] use Weather API，and lat/lon check the weather and get into Snowflake",
+						"type": "Lookup",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "JsonSource",
+								"storeSettings": {
+									"type": "HttpReadSettings",
+									"requestMethod": "GET"
+								},
+								"formatSettings": {
+									"type": "JsonReadSettings"
+								}
+							},
+							"dataset": {
+								"referenceName": "openweather_geocoding_dataset",
+								"type": "DatasetReference",
+								"parameters": {}
+							}
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"api_key": {
+						"type": "string",
+						"defaultValue": "3e90240d46c90941d86ca5d4bcd7e644"
+					}
+				},
+				"folder": {
+					"name": "Cindy"
+				},
+				"annotations": [],
+				"lastPublishTime": "2025-07-27T14:49:17Z"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/openweather_weather_dataset')]",
+				"[concat(variables('factoryId'), '/datasets/Snowflake_dataset')]",
+				"[concat(variables('factoryId'), '/datasets/openweather_geocoding_dataset')]",
+				"[concat(variables('factoryId'), '/linkedServices/AzureBlobStorage_CC')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/Blob_Citylist')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "metadata file on json format containing city lists for looping each city\n",
+				"linkedServiceName": {
+					"referenceName": "AzureBlobStorage_CC",
+					"type": "LinkedServiceReference"
+				},
+				"folder": {
+					"name": "Cindy"
+				},
+				"annotations": [],
+				"type": "Json",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": "city_list.json",
+						"folderPath": "metadata",
+						"container": "cindy-data"
+					}
+				},
+				"schema": {}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/AzureBlobStorage_CC')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/Blob_city_weather')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "AzureBlobStorage_CC",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"folder_path": {
+						"type": "string"
+					},
+					"file_name": {
+						"type": "string"
+					}
+				},
+				"folder": {
+					"name": "Cindy"
+				},
+				"annotations": [],
+				"type": "Json",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": "current_weather",
+						"folderPath": "api",
+						"container": "cindy-data"
+					}
+				},
+				"schema": {}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/AzureBlobStorage_CC')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/Snowflake_dataset')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "Snowflake_cindy",
+					"type": "LinkedServiceReference"
+				},
+				"folder": {
+					"name": "Cindy"
+				},
+				"annotations": [],
+				"type": "SnowflakeV2Table",
+				"schema": [
+					{
+						"name": "RAW_PAYLOAD",
+						"type": "VARIANT"
+					}
+				],
+				"typeProperties": {
+					"schema": "PUBLIC",
+					"table": "WEATHER_RAW"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/Snowflake_cindy')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/current_weather_sink_dataset')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "snowkflake_openweather_db",
+					"type": "LinkedServiceReference"
+				},
+				"folder": {
+					"name": "Dikshya"
+				},
+				"annotations": [],
+				"type": "SnowflakeV2Table",
+				"schema": [],
+				"typeProperties": {
+					"schema": "BRONZE",
+					"table": "WEATHER_RAW"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/snowkflake_openweather_db')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/dikshya_city_names_dataset')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "dikshya_blob_storage_account",
+					"type": "LinkedServiceReference"
+				},
+				"folder": {
+					"name": "Dikshya"
+				},
+				"annotations": [],
+				"type": "Json",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": "city_names.json",
+						"container": "openweather"
+					}
+				},
+				"schema": {
+					"type": "object",
+					"properties": {
+						"city": {
+							"type": "string"
+						},
+						"country": {
+							"type": "string"
+						}
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/dikshya_blob_storage_account')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/openweather_geocoding_dataset')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "Create HTTP Dataset for source",
+				"linkedServiceName": {
+					"referenceName": "OpenWeather_API",
+					"type": "LinkedServiceReference"
+				},
+				"folder": {
+					"name": "Cindy"
+				},
+				"annotations": [],
+				"type": "Json",
+				"typeProperties": {
+					"location": {
+						"type": "HttpServerLocation",
+						"relativeUrl": {
+							"value": "geo/1.0/direct?q=Sydney,AU&limit=1&appid=3e90240d46c90941d86ca5d4bcd7e644\n",
+							"type": "Expression"
+						}
+					}
+				},
+				"schema": {}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/OpenWeather_API')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/openweather_weather_dataset')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "Current Weather API Dataset",
+				"linkedServiceName": {
+					"referenceName": "OpenWeather_API",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"lat": {
+						"type": "string"
+					},
+					"lon": {
+						"type": "string"
+					},
+					"appid": {
+						"type": "string"
+					}
+				},
+				"folder": {
+					"name": "Cindy"
+				},
+				"annotations": [],
+				"type": "Json",
+				"typeProperties": {
+					"location": {
+						"type": "HttpServerLocation",
+						"relativeUrl": {
+							"value": "data/2.5/weather?lat=@{dataset().lat}&lon=@{dataset().lon}&appid=@{dataset().appid}&units=metric\n",
+							"type": "Expression"
+						}
+					}
+				},
+				"schema": {}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/OpenWeather_API')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/sink_blob_dataset')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "dikshya_blob_storage_account",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"folderPath": {
+						"type": "string"
+					},
+					"fileName": {
+						"type": "string"
+					}
+				},
+				"folder": {
+					"name": "Dikshya"
+				},
+				"annotations": [],
+				"type": "Json",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"folderPath": {
+							"value": "@dataset().folderPath",
+							"type": "Expression"
+						},
+						"container": "openweather"
+					}
+				},
+				"schema": {
+					"type": "object",
+					"properties": {
+						"city": {
+							"type": "string"
+						},
+						"country": {
+							"type": "string"
+						}
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/dikshya_blob_storage_account')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/source_dataset')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "openweatherapi",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"lat": {
+						"type": "string"
+					},
+					"lon": {
+						"type": "string"
+					},
+					"appid": {
+						"type": "string"
+					}
+				},
+				"folder": {
+					"name": "Dikshya"
+				},
+				"annotations": [],
+				"type": "Json",
+				"typeProperties": {
+					"location": {
+						"type": "HttpServerLocation",
+						"relativeUrl": {
+							"value": "data/2.5/weather?lat=@{dataset().lat}&lon=@{dataset().lon}&appid=@{dataset().appid}\n",
+							"type": "Expression"
+						}
+					}
+				},
+				"schema": {}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/openweatherapi')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/AzureBlobStorage_CC')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "access to cindy blob storage",
+				"annotations": [],
+				"type": "AzureBlobStorage",
+				"typeProperties": {
+					"sasUri": "[parameters('AzureBlobStorage_CC_sasUri')]"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/OpenWeather_API')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "HTTP Linked Service: Configure with API endpoint and key.",
+				"annotations": [],
+				"type": "HttpServer",
+				"typeProperties": {
+					"url": "[parameters('OpenWeather_API_properties_typeProperties_url')]",
+					"enableServerCertificateValidation": true,
+					"authenticationType": "Basic",
+					"userName": "[parameters('OpenWeather_API_properties_typeProperties_userName')]",
+					"password": {
+						"type": "SecureString",
+						"value": "[parameters('OpenWeather_API_password')]"
+					}
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/OpenWeather_OneCall 3')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "Create Linked Service for OpenWeather ONE-CALL-3.0 API using REST",
+				"annotations": [],
+				"type": "RestService",
+				"typeProperties": {
+					"url": "[parameters('OpenWeather_OneCall 3_properties_typeProperties_url')]",
+					"enableServerCertificateValidation": true,
+					"authenticationType": "Basic",
+					"userName": "[parameters('OpenWeather_OneCall 3_properties_typeProperties_userName')]",
+					"password": {
+						"type": "SecureString",
+						"value": "[parameters('OpenWeather_OneCall 3_password')]"
+					}
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/Snowflake_cindy')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "Snowflake Linked Service: Set up connection to your Snowflake instance.",
+				"annotations": [],
+				"type": "SnowflakeV2",
+				"typeProperties": {
+					"authenticationType": "Basic",
+					"accountIdentifier": "DHBZIMZ-CX83484",
+					"user": "WCINDY",
+					"database": "[parameters('Snowflake_cindy_properties_typeProperties_database')]",
+					"warehouse": "openweather_wh",
+					"password": {
+						"type": "SecureString",
+						"value": "[parameters('Snowflake_cindy_password')]"
+					}
+				},
+				"version": "1.1"
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/azure_blob_storage')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureBlobStorage",
+				"typeProperties": {
+					"sasUri": "[parameters('azure_blob_storage_sasUri')]"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/dikshya_blob_storage_account')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "Give Storage Account level access",
+				"annotations": [],
+				"type": "AzureBlobStorage",
+				"typeProperties": {
+					"sasUri": "[parameters('dikshya_blob_storage_account_sasUri')]"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/openweatherapi')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "HttpServer",
+				"typeProperties": {
+					"url": "[parameters('openweatherapi_properties_typeProperties_url')]",
+					"enableServerCertificateValidation": true,
+					"authenticationType": "Basic",
+					"userName": "[parameters('openweatherapi_properties_typeProperties_userName')]",
+					"password": {
+						"type": "SecureString",
+						"value": "[parameters('openweatherapi_password')]"
+					}
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/rest_source')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "RestService",
+				"typeProperties": {
+					"url": "[parameters('rest_source_properties_typeProperties_url')]",
+					"enableServerCertificateValidation": true,
+					"authenticationType": "Basic",
+					"userName": "[parameters('rest_source_properties_typeProperties_userName')]",
+					"password": {
+						"type": "SecureString",
+						"value": "[parameters('rest_source_password')]"
+					}
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/snowkflake_openweather_db')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "SnowflakeV2",
+				"typeProperties": {
+					"authenticationType": "Basic",
+					"accountIdentifier": "dlohizu-yh24452",
+					"user": "dikshyalimbu",
+					"database": "[parameters('snowkflake_openweather_db_properties_typeProperties_database')]",
+					"warehouse": "compute_wh",
+					"password": {
+						"type": "SecureString",
+						"value": "[parameters('snowkflake_openweather_db_password')]"
+					}
+				},
+				"version": "1.1"
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/trigger-dikshya-openweather-pipeline')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "Trigger Dikshya's Openweather pipeline",
+				"annotations": [],
+				"runtimeState": "Started",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "geocode-pipeline",
+							"type": "PipelineReference"
+						},
+						"parameters": {
+							"appid": "[parameters('trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_appid')]",
+							"city_names": "[parameters('trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_city_names')]"
+						}
+					}
+				],
+				"type": "ScheduleTrigger",
+				"typeProperties": {
+					"recurrence": {
+						"frequency": "Day",
+						"interval": 1,
+						"startTime": "2025-07-28T01:29:00",
+						"endTime": "2025-08-31T01:29:00",
+						"timeZone": "AUS Eastern Standard Time",
+						"schedule": {
+							"minutes": [
+								0
+							],
+							"hours": [
+								12
+							]
+						}
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/geocode-pipeline')]"
+			]
+		}
+	]
+}
