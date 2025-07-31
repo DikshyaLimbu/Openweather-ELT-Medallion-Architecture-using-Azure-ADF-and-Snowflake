@@ -82,7 +82,8 @@
 							"lon": {
 								"value": "@activity('Get_Coordinate').output.firstRow.lon\n",
 								"type": "Expression"
-							}
+							},
+							"appid": "@pipeline().parameters.api_key"
 						}
 					}
 				],
