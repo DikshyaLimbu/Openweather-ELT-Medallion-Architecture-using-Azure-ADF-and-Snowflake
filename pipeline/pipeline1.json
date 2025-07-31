@@ -125,6 +125,12 @@
 				}
 			}
 		],
+		"parameters": {
+			"api_key": {
+				"type": "string",
+				"defaultValue": "3e90240d46c90941d86ca5d4bcd7e644"
+			}
+		},
 		"folder": {
 			"name": "Cindy"
 		},
