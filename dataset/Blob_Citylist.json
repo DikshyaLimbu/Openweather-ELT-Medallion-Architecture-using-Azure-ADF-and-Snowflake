@@ -1,0 +1,24 @@
+{
+	"name": "Blob_Citylist",
+	"properties": {
+		"description": "metadata file on json format containing city lists for looping each city\n",
+		"linkedServiceName": {
+			"referenceName": "AzureBlobStorage_CC",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "Cindy"
+		},
+		"annotations": [],
+		"type": "Json",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobStorageLocation",
+				"fileName": "city_list.json",
+				"folderPath": "metadata",
+				"container": "cindy-data"
+			}
+		},
+		"schema": {}
+	}
+}

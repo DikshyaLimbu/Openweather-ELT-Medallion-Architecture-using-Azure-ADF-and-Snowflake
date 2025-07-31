@@ -1,0 +1,31 @@
+{
+	"name": "Blob_city_weather",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "AzureBlobStorage_CC",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"folder_path": {
+				"type": "string"
+			},
+			"file_name": {
+				"type": "string"
+			}
+		},
+		"folder": {
+			"name": "Cindy"
+		},
+		"annotations": [],
+		"type": "Json",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobStorageLocation",
+				"fileName": "current_weather",
+				"folderPath": "api",
+				"container": "cindy-data"
+			}
+		},
+		"schema": {}
+	}
+}

@@ -12,6 +12,9 @@
 			},
 			"lon": {
 				"type": "string"
+			},
+			"appid": {
+				"type": "string"
 			}
 		},
 		"folder": {
@@ -23,7 +26,7 @@
 			"location": {
 				"type": "HttpServerLocation",
 				"relativeUrl": {
-					"value": "data/2.5/weather?lat=@{dataset().lat}&lon=@{dataset().lon}&appid=3e90240d46c90941d86ca5d4bcd7e644",
+					"value": "data/2.5/weather?lat=@{dataset().lat}&lon=@{dataset().lon}&appid=@{dataset().appid}&units=metric\n",
 					"type": "Expression"
 				}
 			}
