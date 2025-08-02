@@ -296,10 +296,12 @@
 				},
 				"parameters": {
 					"folder_path": {
-						"type": "string"
+						"type": "string",
+						"defaultValue": "weather/weather_raw/@{dataset().folder_path}"
 					},
 					"file_name": {
-						"type": "string"
+						"type": "string",
+						"defaultValue": "@{dataset().file_name}"
 					}
 				},
 				"folder": {

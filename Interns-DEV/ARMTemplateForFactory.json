@@ -534,6 +534,7 @@
 								"value": "@activity('Get_Cities').output.value\n",
 								"type": "Expression"
 							},
+							"isSequential": true,
 							"activities": [
 								{
 									"name": "Get_Geocoding_Data",
@@ -622,11 +623,11 @@
 											"type": "DatasetReference",
 											"parameters": {
 												"folder_path": {
-													"value": "@concat('weather/weather_raw/', toLower(item().city))\n",
+													"value": "@toLower(item().city)",
 													"type": "Expression"
 												},
 												"file_name": {
-													"value": "@concat(toLower(item().city), '/', formatDateTime(utcnow(), 'yyyyMMdd_HHmm'), '.json')\n",
+													"value": "@concat(formatDateTime(utcnow(), 'yyyyMMdd_HHmmss'), '_', toLower(item().city), '.json')\n",
 													"type": "Expression"
 												}
 											}
@@ -884,10 +885,12 @@
 				},
 				"parameters": {
 					"folder_path": {
-						"type": "string"
+						"type": "string",
+						"defaultValue": "weather/weather_raw/@{dataset().folder_path}"
 					},
 					"file_name": {
-						"type": "string"
+						"type": "string",
+						"defaultValue": "@{dataset().file_name}"
 					}
 				},
 				"folder": {
