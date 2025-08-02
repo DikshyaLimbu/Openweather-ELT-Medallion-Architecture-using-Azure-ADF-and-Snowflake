@@ -311,7 +311,7 @@
 					"location": {
 						"type": "AzureBlobStorageLocation",
 						"fileName": "weather_raw",
-						"folderPath": "weather ",
+						"folderPath": "weather",
 						"container": "cindy-data"
 					}
 				},

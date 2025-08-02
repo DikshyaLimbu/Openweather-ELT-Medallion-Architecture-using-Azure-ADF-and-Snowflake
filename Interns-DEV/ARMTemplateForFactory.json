@@ -896,7 +896,7 @@
 					"location": {
 						"type": "AzureBlobStorageLocation",
 						"fileName": "weather_raw",
-						"folderPath": "weather ",
+						"folderPath": "weather",
 						"container": "cindy-data"
 					}
 				},
@@ -1332,7 +1332,7 @@
 			"type": "Microsoft.DataFactory/factories/triggers",
 			"apiVersion": "2018-06-01",
 			"properties": {
-				"description": "Schedule the pipeline to run every 10 minutes.",
+				"description": "Schedule the pipeline to run every 3 hours.",
 				"annotations": [],
 				"runtimeState": "Started",
 				"pipelines": [
