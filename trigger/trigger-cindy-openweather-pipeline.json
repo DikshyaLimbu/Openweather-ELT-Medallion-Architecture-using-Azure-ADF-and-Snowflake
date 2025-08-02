@@ -1,0 +1,29 @@
+{
+	"name": "trigger-cindy-openweather-pipeline",
+	"properties": {
+		"description": "Schedule the pipeline to run every 10 minutes.",
+		"annotations": [],
+		"runtimeState": "Started",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "openweather_pipeline",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"api_key": "3e90240d46c90941d86ca5d4bcd7e644"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Minute",
+				"interval": 10,
+				"startTime": "2025-08-02T13:00:00",
+				"endTime": "2025-09-15T02:25:00",
+				"timeZone": "AUS Eastern Standard Time"
+			}
+		}
+	}
+}
