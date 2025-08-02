@@ -1,7 +1,7 @@
 {
 	"name": "trigger-cindy-openweather-pipeline",
 	"properties": {
-		"description": "Schedule the pipeline to run every 10 minutes.",
+		"description": "Schedule the pipeline to run every 3 hours.",
 		"annotations": [],
 		"runtimeState": "Started",
 		"pipelines": [
