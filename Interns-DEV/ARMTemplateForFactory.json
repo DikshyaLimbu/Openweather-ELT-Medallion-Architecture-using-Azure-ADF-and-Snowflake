@@ -886,7 +886,7 @@
 				"parameters": {
 					"folder_path": {
 						"type": "string",
-						"defaultValue": "weather/weather_raw/@{dataset().folder_path}"
+						"defaultValue": "weather/@{dataset().folder_path}"
 					},
 					"file_name": {
 						"type": "string",
