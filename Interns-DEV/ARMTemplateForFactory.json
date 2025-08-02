@@ -621,7 +621,10 @@
 											"referenceName": "Blob_city_weather",
 											"type": "DatasetReference",
 											"parameters": {
-												"folder_path": "@concat('weather/raw/', toLower(item().city))",
+												"folder_path": {
+													"value": "@concat('weather/weather_raw/', toLower(item().city))\n",
+													"type": "Expression"
+												},
 												"file_name": {
 													"value": "@concat(toLower(item().city), '/', formatDateTime(utcnow(), 'yyyyMMdd_HHmm'), '.json')\n",
 													"type": "Expression"
