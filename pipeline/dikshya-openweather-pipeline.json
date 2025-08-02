@@ -231,35 +231,6 @@
 			{
 				"name": "LoadWeatherAnalytics",
 				"type": "Script",
-				"dependsOn": [],
-				"policy": {
-					"timeout": "0.12:00:00",
-					"retry": 0,
-					"retryIntervalInSeconds": 30,
-					"secureOutput": false,
-					"secureInput": false
-				},
-				"userProperties": [],
-				"linkedServiceName": {
-					"referenceName": "snowkflake_openweather_db",
-					"type": "LinkedServiceReference"
-				},
-				"typeProperties": {
-					"scripts": [
-						{
-							"type": "Query",
-							"text": {
-								"value": "-- Load dim_date\nCALL openweather.gold.sp_load_dim_date();\n\n-- Load dim_location\nCALL openweather.gold.sp_load_dim_location();\n\n-- Load dim_weather_type\nCALL openweather.gold.sp_load_dim_weather_type();\n\n-- Load fact_weather_analytics\nCALL openweather.gold.sp_load_weather_gold();",
-								"type": "Expression"
-							}
-						}
-					],
-					"scriptBlockExecutionTimeout": "02:00:00"
-				}
-			},
-			{
-				"name": "CheckNewRowsInSilver",
-				"type": "Script",
 				"dependsOn": [
 					{
 						"activity": "LoadWeatherClean",
@@ -285,33 +256,13 @@
 						{
 							"type": "Query",
 							"text": {
-								"value": "SELECT COUNT(*) AS new_rows\nFROM openweather.silver.weather_clean\nWHERE observation_time > (\n  SELECT COALESCE(MAX(d.full_date), '2000-01-01')\n  FROM openweather.gold.fact_weather_analytics f\n  JOIN openweather.gold.dim_date d\n    ON f.date_key = d.date_key\n);",
+								"value": "-- Load dim_date\nCALL openweather.gold.sp_load_dim_date();\n\n-- Load dim_location\nCALL openweather.gold.sp_load_dim_location();\n\n-- Load dim_weather_type\nCALL openweather.gold.sp_load_dim_weather_type();\n\n-- Load fact_weather_analytics\nCALL openweather.gold.sp_load_weather_gold();",
 								"type": "Expression"
 							}
 						}
 					],
 					"scriptBlockExecutionTimeout": "02:00:00"
 				}
-			},
-			{
-				"name": "GetRowCount",
-				"type": "Lookup",
-				"dependsOn": [
-					{
-						"activity": "CheckNewRowsInSilver",
-						"dependencyConditions": [
-							"Succeeded"
-						]
-					}
-				],
-				"policy": {
-					"timeout": "0.12:00:00",
-					"retry": 0,
-					"retryIntervalInSeconds": 30,
-					"secureOutput": false,
-					"secureInput": false
-				},
-				"userProperties": []
 			}
 		],
 		"parameters": {
