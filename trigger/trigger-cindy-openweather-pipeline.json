@@ -18,8 +18,8 @@
 		"type": "ScheduleTrigger",
 		"typeProperties": {
 			"recurrence": {
-				"frequency": "Minute",
-				"interval": 10,
+				"frequency": "Day",
+				"interval": 1,
 				"startTime": "2025-08-02T13:00:00",
 				"endTime": "2025-09-15T02:25:00",
 				"timeZone": "AUS Eastern Standard Time"

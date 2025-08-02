@@ -107,7 +107,10 @@
 									"type": "DatasetReference",
 									"parameters": {
 										"folder_path": "@concat('weather/raw/', toLower(item().city))",
-										"file_name": "@concat(formatDateTime(utcnow(), 'yyyyMMdd_HHmm'), '.json')"
+										"file_name": {
+											"value": "@concat(toLower(item().city), '/', formatDateTime(utcnow(), 'yyyyMMdd_HHmm'), '.json')\n",
+											"type": "Expression"
+										}
 									}
 								}
 							]
