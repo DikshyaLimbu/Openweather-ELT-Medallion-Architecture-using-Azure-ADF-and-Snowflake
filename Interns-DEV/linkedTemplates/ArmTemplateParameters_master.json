@@ -62,6 +62,9 @@
 		"snowkflake_openweather_db_properties_typeProperties_database": {
 			"value": "openweather"
 		},
+		"trigger-cindy-openweather-pipeline_properties_openweather_pipeline_parameters_api_key": {
+			"value": "3e90240d46c90941d86ca5d4bcd7e644"
+		},
 		"trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_appid": {
 			"value": "80524760b2e8ed9430afa774663440d3"
 		},

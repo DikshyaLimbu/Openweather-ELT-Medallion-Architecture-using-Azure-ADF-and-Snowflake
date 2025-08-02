@@ -310,8 +310,8 @@
 				"typeProperties": {
 					"location": {
 						"type": "AzureBlobStorageLocation",
-						"fileName": "current_weather",
-						"folderPath": "api",
+						"fileName": "weather_raw",
+						"folderPath": "weather ",
 						"container": "cindy-data"
 					}
 				},

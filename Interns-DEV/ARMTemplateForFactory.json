@@ -83,6 +83,10 @@
 			"type": "string",
 			"defaultValue": "openweather"
 		},
+		"trigger-cindy-openweather-pipeline_properties_openweather_pipeline_parameters_api_key": {
+			"type": "string",
+			"defaultValue": "3e90240d46c90941d86ca5d4bcd7e644"
+		},
 		"trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_appid": {
 			"type": "string",
 			"defaultValue": "80524760b2e8ed9430afa774663440d3"
@@ -618,7 +622,10 @@
 											"type": "DatasetReference",
 											"parameters": {
 												"folder_path": "@concat('weather/raw/', toLower(item().city))",
-												"file_name": "@concat(formatDateTime(utcnow(), 'yyyyMMdd_HHmm'), '.json')"
+												"file_name": {
+													"value": "@concat(toLower(item().city), '/', formatDateTime(utcnow(), 'yyyyMMdd_HHmm'), '.json')\n",
+													"type": "Expression"
+												}
 											}
 										}
 									]
@@ -888,8 +895,8 @@
 				"typeProperties": {
 					"location": {
 						"type": "AzureBlobStorageLocation",
-						"fileName": "current_weather",
-						"folderPath": "api",
+						"fileName": "weather_raw",
+						"folderPath": "weather ",
 						"container": "cindy-data"
 					}
 				},
@@ -1319,6 +1326,40 @@
 				"version": "1.1"
 			},
 			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/trigger-cindy-openweather-pipeline')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "Schedule the pipeline to run every 10 minutes.",
+				"annotations": [],
+				"runtimeState": "Started",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "openweather_pipeline",
+							"type": "PipelineReference"
+						},
+						"parameters": {
+							"api_key": "[parameters('trigger-cindy-openweather-pipeline_properties_openweather_pipeline_parameters_api_key')]"
+						}
+					}
+				],
+				"type": "ScheduleTrigger",
+				"typeProperties": {
+					"recurrence": {
+						"frequency": "Hour",
+						"interval": 3,
+						"startTime": "2025-08-02T13:00:00",
+						"endTime": "2025-09-15T02:25:00",
+						"timeZone": "AUS Eastern Standard Time"
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/openweather_pipeline')]"
+			]
 		},
 		{
 			"name": "[concat(parameters('factoryName'), '/trigger-dikshya-openweather-pipeline')]",
