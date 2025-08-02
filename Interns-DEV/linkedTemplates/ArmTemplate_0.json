@@ -296,12 +296,10 @@
 				},
 				"parameters": {
 					"folder_path": {
-						"type": "string",
-						"defaultValue": "weather/@{dataset().folder_path}"
+						"type": "string"
 					},
 					"file_name": {
-						"type": "string",
-						"defaultValue": "@{dataset().file_name}"
+						"type": "string"
 					}
 				},
 				"folder": {
@@ -312,8 +310,14 @@
 				"typeProperties": {
 					"location": {
 						"type": "AzureBlobStorageLocation",
-						"fileName": "weather_raw",
-						"folderPath": "weather",
+						"fileName": {
+							"value": "@dataset().file_name",
+							"type": "Expression"
+						},
+						"folderPath": {
+							"value": "@dataset().folder_path",
+							"type": "Expression"
+						},
 						"container": "cindy-data"
 					}
 				},

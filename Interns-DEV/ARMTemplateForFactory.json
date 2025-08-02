@@ -592,10 +592,12 @@
 										"sink": {
 											"type": "JsonSink",
 											"storeSettings": {
-												"type": "AzureBlobStorageWriteSettings"
+												"type": "AzureBlobStorageWriteSettings",
+												"copyBehavior": "MergeFiles"
 											},
 											"formatSettings": {
-												"type": "JsonWriteSettings"
+												"type": "JsonWriteSettings",
+												"filePattern": "arrayOfObjects"
 											}
 										},
 										"enableStaging": false
@@ -623,11 +625,11 @@
 											"type": "DatasetReference",
 											"parameters": {
 												"folder_path": {
-													"value": "@toLower(item().city)",
+													"value": "@concat('raw/', item().city)",
 													"type": "Expression"
 												},
 												"file_name": {
-													"value": "@concat(formatDateTime(utcnow(), 'yyyyMMdd_HHmmss'), '_', toLower(item().city), '.json')\n",
+													"value": "@concat(item().city, '_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'), '.json')",
 													"type": "Expression"
 												}
 											}
@@ -885,12 +887,10 @@
 				},
 				"parameters": {
 					"folder_path": {
-						"type": "string",
-						"defaultValue": "weather/@{dataset().folder_path}"
+						"type": "string"
 					},
 					"file_name": {
-						"type": "string",
-						"defaultValue": "@{dataset().file_name}"
+						"type": "string"
 					}
 				},
 				"folder": {
@@ -901,8 +901,14 @@
 				"typeProperties": {
 					"location": {
 						"type": "AzureBlobStorageLocation",
-						"fileName": "weather_raw",
-						"folderPath": "weather",
+						"fileName": {
+							"value": "@dataset().file_name",
+							"type": "Expression"
+						},
+						"folderPath": {
+							"value": "@dataset().folder_path",
+							"type": "Expression"
+						},
 						"container": "cindy-data"
 					}
 				},
