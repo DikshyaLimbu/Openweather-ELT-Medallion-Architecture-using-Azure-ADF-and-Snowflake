@@ -144,7 +144,7 @@
 									"type": "DatasetReference",
 									"parameters": {
 										"folderPath": {
-											"value": "@concat('raw/', item().city)",
+											"value": "@concat('raw/')",
 											"type": "Expression"
 										},
 										"fileName": {
@@ -156,6 +156,112 @@
 							]
 						}
 					]
+				}
+			},
+			{
+				"name": "RefreshMetadata",
+				"description": "Refresh metadata of weather_raw external table",
+				"type": "Script",
+				"dependsOn": [
+					{
+						"activity": "ForEachCityName",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "snowkflake_openweather_db",
+					"type": "LinkedServiceReference"
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "Query",
+							"text": "ALTER EXTERNAL TABLE openweather.bronze.weather_raw REFRESH;"
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
+			},
+			{
+				"name": "LoadWeatherClean",
+				"type": "Script",
+				"dependsOn": [
+					{
+						"activity": "RefreshMetadata",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "snowkflake_openweather_db",
+					"type": "LinkedServiceReference"
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "Query",
+							"text": {
+								"value": "CALL openweather.silver.sp_load_weather_silver();",
+								"type": "Expression"
+							}
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
+			},
+			{
+				"name": "LoadWeatherAnalytics",
+				"type": "Script",
+				"dependsOn": [
+					{
+						"activity": "LoadWeatherClean",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "snowkflake_openweather_db",
+					"type": "LinkedServiceReference"
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "Query",
+							"text": {
+								"value": "-- Load dim_date\nCALL openweather.gold.sp_load_dim_date();\n\n-- Load dim_location\nCALL openweather.gold.sp_load_dim_location();\n\n-- Load dim_weather_type\nCALL openweather.gold.sp_load_dim_weather_type();\n\n-- Load fact_weather_analytics\nCALL openweather.gold.sp_load_weather_gold();",
+								"type": "Expression"
+							}
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
 				}
 			}
 		],

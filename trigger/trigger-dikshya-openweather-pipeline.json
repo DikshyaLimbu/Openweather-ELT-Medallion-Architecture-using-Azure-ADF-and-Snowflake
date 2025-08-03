@@ -7,15 +7,11 @@
 		"pipelines": [
 			{
 				"pipelineReference": {
-					"referenceName": "geocode-pipeline",
+					"referenceName": "dikshya-openweather-pipeline",
 					"type": "PipelineReference"
 				},
 				"parameters": {
-					"appid": "80524760b2e8ed9430afa774663440d3",
-					"city_names": [
-						"Sydney,AU",
-						"Melbourne,AU"
-					]
+					"api_key": "80524760b2e8ed9430afa774663440d3"
 				}
 			}
 		],
