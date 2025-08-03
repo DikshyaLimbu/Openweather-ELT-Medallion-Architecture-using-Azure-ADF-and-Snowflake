@@ -4,7 +4,17 @@
 		"description": "Trigger Dikshya's Openweather pipeline",
 		"annotations": [],
 		"runtimeState": "Started",
-		"pipelines": [],
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "dikshya-openweather-pipeline",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"api_key": "80524760b2e8ed9430afa774663440d3"
+				}
+			}
+		],
 		"type": "ScheduleTrigger",
 		"typeProperties": {
 			"recurrence": {
