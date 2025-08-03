@@ -4,21 +4,7 @@
 		"description": "Trigger Dikshya's Openweather pipeline",
 		"annotations": [],
 		"runtimeState": "Started",
-		"pipelines": [
-			{
-				"pipelineReference": {
-					"referenceName": "geocode-pipeline",
-					"type": "PipelineReference"
-				},
-				"parameters": {
-					"appid": "80524760b2e8ed9430afa774663440d3",
-					"city_names": [
-						"Sydney,AU",
-						"Melbourne,AU"
-					]
-				}
-			}
-		],
+		"pipelines": [],
 		"type": "ScheduleTrigger",
 		"typeProperties": {
 			"recurrence": {
