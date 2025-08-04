@@ -87,16 +87,9 @@
 			"type": "string",
 			"defaultValue": "3e90240d46c90941d86ca5d4bcd7e644"
 		},
-		"trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_appid": {
+		"trigger-dikshya-openweather-pipeline_properties_dikshya-openweather-pipeline_parameters_api_key": {
 			"type": "string",
 			"defaultValue": "80524760b2e8ed9430afa774663440d3"
-		},
-		"trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_city_names": {
-			"type": "array",
-			"defaultValue": [
-				"Sydney,AU",
-				"Melbourne,AU"
-			]
 		},
 		"containerUri": {
 			"type": "string",
@@ -203,11 +196,8 @@
 					"trigger-cindy-openweather-pipeline_properties_openweather_pipeline_parameters_api_key": {
 						"value": "[parameters('trigger-cindy-openweather-pipeline_properties_openweather_pipeline_parameters_api_key')]"
 					},
-					"trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_appid": {
-						"value": "[parameters('trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_appid')]"
-					},
-					"trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_city_names": {
-						"value": "[parameters('trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_city_names')]"
+					"trigger-dikshya-openweather-pipeline_properties_dikshya-openweather-pipeline_parameters_api_key": {
+						"value": "[parameters('trigger-dikshya-openweather-pipeline_properties_dikshya-openweather-pipeline_parameters_api_key')]"
 					}
 				}
 			},

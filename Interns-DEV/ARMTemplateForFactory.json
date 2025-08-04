@@ -87,16 +87,9 @@
 			"type": "string",
 			"defaultValue": "3e90240d46c90941d86ca5d4bcd7e644"
 		},
-		"trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_appid": {
+		"trigger-dikshya-openweather-pipeline_properties_dikshya-openweather-pipeline_parameters_api_key": {
 			"type": "string",
 			"defaultValue": "80524760b2e8ed9430afa774663440d3"
-		},
-		"trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_city_names": {
-			"type": "array",
-			"defaultValue": [
-				"Sydney,AU",
-				"Melbourne,AU"
-			]
 		}
 	},
 	"variables": {
@@ -253,7 +246,7 @@
 											"type": "DatasetReference",
 											"parameters": {
 												"folderPath": {
-													"value": "@concat('raw/', item().city)",
+													"value": "@concat('raw/')",
 													"type": "Expression"
 												},
 												"fileName": {
@@ -265,6 +258,112 @@
 									]
 								}
 							]
+						}
+					},
+					{
+						"name": "RefreshMetadata",
+						"description": "Refresh metadata of weather_raw external table",
+						"type": "Script",
+						"dependsOn": [
+							{
+								"activity": "ForEachCityName",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"linkedServiceName": {
+							"referenceName": "snowkflake_openweather_db",
+							"type": "LinkedServiceReference"
+						},
+						"typeProperties": {
+							"scripts": [
+								{
+									"type": "Query",
+									"text": "ALTER EXTERNAL TABLE openweather.bronze.weather_raw REFRESH;"
+								}
+							],
+							"scriptBlockExecutionTimeout": "02:00:00"
+						}
+					},
+					{
+						"name": "LoadWeatherClean",
+						"type": "Script",
+						"dependsOn": [
+							{
+								"activity": "RefreshMetadata",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"linkedServiceName": {
+							"referenceName": "snowkflake_openweather_db",
+							"type": "LinkedServiceReference"
+						},
+						"typeProperties": {
+							"scripts": [
+								{
+									"type": "Query",
+									"text": {
+										"value": "CALL openweather.silver.sp_load_weather_silver();",
+										"type": "Expression"
+									}
+								}
+							],
+							"scriptBlockExecutionTimeout": "02:00:00"
+						}
+					},
+					{
+						"name": "LoadWeatherAnalytics",
+						"type": "Script",
+						"dependsOn": [
+							{
+								"activity": "LoadWeatherClean",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"linkedServiceName": {
+							"referenceName": "snowkflake_openweather_db",
+							"type": "LinkedServiceReference"
+						},
+						"typeProperties": {
+							"scripts": [
+								{
+									"type": "Query",
+									"text": {
+										"value": "-- Load dim_date\nCALL openweather.gold.sp_load_dim_date();\n\n-- Load dim_location\nCALL openweather.gold.sp_load_dim_location();\n\n-- Load dim_weather_type\nCALL openweather.gold.sp_load_dim_weather_type();\n\n-- Load fact_weather_analytics\nCALL openweather.gold.sp_load_weather_gold();",
+										"type": "Expression"
+									}
+								}
+							],
+							"scriptBlockExecutionTimeout": "02:00:00"
 						}
 					}
 				],
@@ -285,6 +384,7 @@
 			},
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/datasets/dikshya_city_names_dataset')]",
+				"[concat(variables('factoryId'), '/linkedServices/snowkflake_openweather_db')]",
 				"[concat(variables('factoryId'), '/datasets/source_dataset')]",
 				"[concat(variables('factoryId'), '/datasets/sink_blob_dataset')]"
 			]
@@ -1326,8 +1426,8 @@
 				"type": "SnowflakeV2",
 				"typeProperties": {
 					"authenticationType": "Basic",
-					"accountIdentifier": "dlohizu-yh24452",
-					"user": "dikshyalimbu",
+					"accountIdentifier": "dlmsbxv-wn32902",
+					"user": "dikshyalim",
 					"database": "[parameters('snowkflake_openweather_db_properties_typeProperties_database')]",
 					"warehouse": "compute_wh",
 					"password": {
@@ -1378,42 +1478,32 @@
 			"type": "Microsoft.DataFactory/factories/triggers",
 			"apiVersion": "2018-06-01",
 			"properties": {
-				"description": "Trigger Dikshya's Openweather pipeline",
 				"annotations": [],
 				"runtimeState": "Started",
 				"pipelines": [
 					{
 						"pipelineReference": {
-							"referenceName": "geocode-pipeline",
+							"referenceName": "dikshya-openweather-pipeline",
 							"type": "PipelineReference"
 						},
 						"parameters": {
-							"appid": "[parameters('trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_appid')]",
-							"city_names": "[parameters('trigger-dikshya-openweather-pipeline_properties_geocode-pipeline_parameters_city_names')]"
+							"api_key": "[parameters('trigger-dikshya-openweather-pipeline_properties_dikshya-openweather-pipeline_parameters_api_key')]"
 						}
 					}
 				],
 				"type": "ScheduleTrigger",
 				"typeProperties": {
 					"recurrence": {
-						"frequency": "Day",
-						"interval": 1,
-						"startTime": "2025-07-28T01:29:00",
-						"endTime": "2025-08-31T01:29:00",
-						"timeZone": "AUS Eastern Standard Time",
-						"schedule": {
-							"minutes": [
-								0
-							],
-							"hours": [
-								12
-							]
-						}
+						"frequency": "Hour",
+						"interval": 3,
+						"startTime": "2025-08-03T10:30:00",
+						"endTime": "2025-08-05T00:27:00",
+						"timeZone": "AUS Eastern Standard Time"
 					}
 				}
 			},
 			"dependsOn": [
-				"[concat(variables('factoryId'), '/pipelines/geocode-pipeline')]"
+				"[concat(variables('factoryId'), '/pipelines/dikshya-openweather-pipeline')]"
 			]
 		}
 	]
