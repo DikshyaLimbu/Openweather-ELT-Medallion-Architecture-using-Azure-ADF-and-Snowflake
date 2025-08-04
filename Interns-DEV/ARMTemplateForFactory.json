@@ -137,7 +137,7 @@
 					},
 					{
 						"name": "ForEachCityName",
-						"description": "For each city name, get geocode, poll weather data, and append it to weather_raw table",
+						"description": "For each city name latitude and longitude, poll weather data, and append it to weather_raw table",
 						"type": "ForEach",
 						"dependsOn": [
 							{
@@ -155,39 +155,10 @@
 							},
 							"activities": [
 								{
-									"name": "GetGeocode",
-									"description": "Get latitude and longitude of each city_name,country_name code",
-									"type": "WebActivity",
-									"dependsOn": [],
-									"policy": {
-										"timeout": "0.12:00:00",
-										"retry": 0,
-										"retryIntervalInSeconds": 30,
-										"secureOutput": false,
-										"secureInput": false
-									},
-									"userProperties": [],
-									"typeProperties": {
-										"method": "GET",
-										"headers": {},
-										"url": {
-											"value": "@concat(\n  'https://api.openweathermap.org/geo/1.0/direct?q=',\n  replace(item().city,' ','%20'),',',\n  item().country,\n  '&limit=1&appid=',\n  pipeline().parameters.api_key\n)",
-											"type": "Expression"
-										}
-									}
-								},
-								{
 									"name": "GetWeatherData",
 									"description": "Copy Data from Https Api to Azure blob storage",
 									"type": "Copy",
-									"dependsOn": [
-										{
-											"activity": "GetGeocode",
-											"dependencyConditions": [
-												"Succeeded"
-											]
-										}
-									],
+									"dependsOn": [],
 									"policy": {
 										"timeout": "0.12:00:00",
 										"retry": 0,
@@ -226,11 +197,11 @@
 											"type": "DatasetReference",
 											"parameters": {
 												"lat": {
-													"value": "@string(json(activity('GetGeocode').output.Response)[0].lat)",
+													"value": "@string(item().lat)",
 													"type": "Expression"
 												},
 												"lon": {
-													"value": "@string(json(activity('GetGeocode').output.Response)[0].lon)",
+													"value": "@string(item().lon)",
 													"type": "Expression"
 												},
 												"appid": {
@@ -246,11 +217,11 @@
 											"type": "DatasetReference",
 											"parameters": {
 												"folderPath": {
-													"value": "@concat('raw/')",
+													"value": "@concat('raw/', replace(item().city, ' ', '_'))",
 													"type": "Expression"
 												},
 												"fileName": {
-													"value": "@concat(item().city, '_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'), '.json')",
+													"value": "@concat(replace(item().city, ' ', '_'), '_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'), '.json')",
 													"type": "Expression"
 												}
 											}
@@ -867,21 +838,11 @@
 				"typeProperties": {
 					"location": {
 						"type": "AzureBlobStorageLocation",
-						"fileName": "city_names.json",
+						"fileName": "city_list.json",
 						"container": "openweather"
 					}
 				},
-				"schema": {
-					"type": "object",
-					"properties": {
-						"city": {
-							"type": "string"
-						},
-						"country": {
-							"type": "string"
-						}
-					}
-				}
+				"schema": {}
 			},
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/linkedServices/dikshya_blob_storage_account')]"
