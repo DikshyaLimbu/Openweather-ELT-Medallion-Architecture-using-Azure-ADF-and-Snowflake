@@ -387,39 +387,10 @@
 							"isSequential": true,
 							"activities": [
 								{
-									"name": "Get_Geocoding_Data",
-									"description": "Geocoding API get lat/lon through cities names",
-									"type": "WebActivity",
-									"dependsOn": [],
-									"policy": {
-										"timeout": "0.12:00:00",
-										"retry": 0,
-										"retryIntervalInSeconds": 30,
-										"secureOutput": false,
-										"secureInput": false
-									},
-									"userProperties": [],
-									"typeProperties": {
-										"method": "GET",
-										"headers": {},
-										"url": {
-											"value": "@concat(   'https://api.openweathermap.org/geo/1.0/direct?q=',   item().city,   '&limit=1&appid=3e90240d46c90941d86ca5d4bcd7e644' )",
-											"type": "Expression"
-										}
-									}
-								},
-								{
 									"name": "Get_Weather_Data",
 									"description": "get the current weather data API using parametes: lat, lon, and appid; sink the data into blob storage for intermediate saving table",
 									"type": "Copy",
-									"dependsOn": [
-										{
-											"activity": "Get_Geocoding_Data",
-											"dependencyConditions": [
-												"Succeeded"
-											]
-										}
-									],
+									"dependsOn": [],
 									"policy": {
 										"timeout": "0.12:00:00",
 										"retry": 0,
@@ -458,11 +429,11 @@
 											"type": "DatasetReference",
 											"parameters": {
 												"lat": {
-													"value": "@string(json(activity('Get_Geocoding_Data').output.Response)[0].lat)\n",
+													"value": "@string(item().lat)",
 													"type": "Expression"
 												},
 												"lon": {
-													"value": "@string(json(activity('Get_Geocoding_Data').output.Response)[0].lon)\n",
+													"value": "@string(item().lon)\n",
 													"type": "Expression"
 												},
 												"appid": "@pipeline().parameters.api_key"
