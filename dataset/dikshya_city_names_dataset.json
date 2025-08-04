@@ -13,21 +13,11 @@
 		"typeProperties": {
 			"location": {
 				"type": "AzureBlobStorageLocation",
-				"fileName": "city_names.json",
+				"fileName": "city_list.json",
 				"container": "openweather"
 			}
 		},
-		"schema": {
-			"type": "object",
-			"properties": {
-				"city": {
-					"type": "string"
-				},
-				"country": {
-					"type": "string"
-				}
-			}
-		}
+		"schema": {}
 	},
 	"type": "Microsoft.DataFactory/factories/datasets"
 }
