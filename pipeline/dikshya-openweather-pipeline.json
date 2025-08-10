@@ -181,7 +181,7 @@
 					"scripts": [
 						{
 							"type": "Query",
-							"text": "ALTER EXTERNAL TABLE openweather.stage.weather_raw_ext REFRESH;"
+							"text": "ALTER EXTERNAL TABLE openweather.bronze.weather_raw_ext REFRESH;"
 						}
 					],
 					"scriptBlockExecutionTimeout": "02:00:00"
