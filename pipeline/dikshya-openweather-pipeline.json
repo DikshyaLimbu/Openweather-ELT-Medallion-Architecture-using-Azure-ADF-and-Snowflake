@@ -214,7 +214,7 @@
 					"scripts": [
 						{
 							"type": "Query",
-							"text": "CALL silver.sp_load_weather_silver_from_ext();"
+							"text": "CALL silver.sp_upsert_weather_clean_3h();"
 						}
 					],
 					"scriptBlockExecutionTimeout": "02:00:00"
