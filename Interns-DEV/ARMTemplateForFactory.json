@@ -386,6 +386,29 @@
 									"typeProperties": {
 										"source": {
 											"type": "JsonSource",
+											"additionalColumns": [
+												{
+													"name": "city",
+													"value": {
+														"value": "@string(item().city)",
+														"type": "Expression"
+													}
+												},
+												{
+													"name": "lat",
+													"value": {
+														"value": "@string(item().lat)",
+														"type": "Expression"
+													}
+												},
+												{
+													"name": "lon",
+													"value": {
+														"value": "@string(item().lon)",
+														"type": "Expression"
+													}
+												}
+											],
 											"storeSettings": {
 												"type": "HttpReadSettings",
 												"requestMethod": "GET"
