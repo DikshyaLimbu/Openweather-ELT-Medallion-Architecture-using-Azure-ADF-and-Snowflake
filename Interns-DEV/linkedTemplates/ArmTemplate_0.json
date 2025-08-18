@@ -729,8 +729,8 @@
 						}
 					},
 					{
-						"name": "RefreshMetadata",
-						"description": "Refresh metadata of weather_raw_ext external table",
+						"name": "LoadWeatherRaw",
+						"description": "Refresh metadata of weather_raw_ext external table, and insert rows into Weather_raw bronze table",
 						"type": "Script",
 						"dependsOn": [
 							{
@@ -756,7 +756,10 @@
 							"scripts": [
 								{
 									"type": "Query",
-									"text": "ALTER EXTERNAL TABLE openweather.bronze.weather_raw_ext REFRESH;"
+									"text": {
+										"value": "@concat(\n  'ALTER EXTERNAL TABLE OPENWEATHER.BRONZE.WEATHER_RAW_EXT REFRESH; ',\n  'CALL OPENWEATHER.BRONZE.SP_INGEST_WEATHER_RAW(''', pipeline().RunId, ''',''', pipeline().Pipeline, ''');'\n)\n",
+										"type": "Expression"
+									}
 								}
 							],
 							"scriptBlockExecutionTimeout": "02:00:00"
@@ -767,7 +770,7 @@
 						"type": "Script",
 						"dependsOn": [
 							{
-								"activity": "RefreshMetadata",
+								"activity": "LoadWeatherRaw",
 								"dependencyConditions": [
 									"Succeeded"
 								]
@@ -789,7 +792,10 @@
 							"scripts": [
 								{
 									"type": "Query",
-									"text": "CALL silver.sp_upsert_weather_clean_3h();"
+									"text": {
+										"value": "@concat(\n  'USE DATABASE OPENWEATHER; USE SCHEMA SILVER; ',\n  'CALL OPENWEATHER.SILVER.SP_APPLY_WEATHER_CLEAN(''', pipeline().RunId, ''',''', pipeline().Pipeline, ''');'\n)",
+										"type": "Expression"
+									}
 								}
 							],
 							"scriptBlockExecutionTimeout": "02:00:00"
