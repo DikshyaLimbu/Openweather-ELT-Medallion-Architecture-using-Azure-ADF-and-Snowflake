@@ -150,6 +150,40 @@
 					},
 					"firstRowOnly": false
 				}
+			},
+			{
+				"name": "Call_SP_Refresh_Bronze",
+				"description": "call the store procedure to refresh the external table and then merge into bronze table with logging table for tracking",
+				"type": "Script",
+				"dependsOn": [
+					{
+						"activity": "ForEach_Cities",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "Snowflake_cindy",
+					"type": "LinkedServiceReference"
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "Query",
+							"text": "CALL bronze.sp_refresh_bronze();"
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
 			}
 		],
 		"parameters": {
