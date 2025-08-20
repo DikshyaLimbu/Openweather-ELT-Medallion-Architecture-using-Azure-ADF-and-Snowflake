@@ -53,7 +53,7 @@
 		},
 		"Snowflake_cindy_properties_typeProperties_database": {
 			"type": "string",
-			"defaultValue": "OpenWeather_db"
+			"defaultValue": "OPENWEATHER_DB"
 		},
 		"azure_blob_storage_sasUri": {
 			"type": "secureString",

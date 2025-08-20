@@ -39,7 +39,7 @@
 			"value": "Cindychen"
 		},
 		"Snowflake_cindy_properties_typeProperties_database": {
-			"value": "OpenWeather_db"
+			"value": "OPENWEATHER_DB"
 		},
 		"azure_blob_storage_sasUri": {
 			"value": ""
