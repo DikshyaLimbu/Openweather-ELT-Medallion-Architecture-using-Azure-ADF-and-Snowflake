@@ -1016,6 +1016,7 @@
 					},
 					{
 						"name": "Call_SP_Clean_Silver",
+						"description": "call the store procedure to insert the cleaning and transform data into silver table",
 						"type": "Script",
 						"dependsOn": [
 							{
