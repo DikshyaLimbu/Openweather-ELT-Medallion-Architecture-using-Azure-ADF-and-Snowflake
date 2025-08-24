@@ -319,7 +319,43 @@
 								{
 									"type": "Query",
 									"text": {
-										"value": "@concat(\n  'USE DATABASE OPENWEATHER; USE SCHEMA SILVER; ',\n  'CALL OPENWEATHER.SILVER.SP_APPLY_WEATHER_CLEAN(''', pipeline().RunId, ''',''', pipeline().Pipeline, ''');'\n)",
+										"value": "USE DATABASE OPENWEATHER; USE SCHEMA SILVER;\nCALL OPENWEATHER.SILVER.SP_APPLY_WEATHER_CLEAN();",
+										"type": "Expression"
+									}
+								}
+							],
+							"scriptBlockExecutionTimeout": "02:00:00"
+						}
+					},
+					{
+						"name": "LoadWeatherGold",
+						"type": "Script",
+						"dependsOn": [
+							{
+								"activity": "LoadWeatherClean",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"linkedServiceName": {
+							"referenceName": "snowkflake_openweather_db",
+							"type": "LinkedServiceReference"
+						},
+						"typeProperties": {
+							"scripts": [
+								{
+									"type": "Query",
+									"text": {
+										"value": "USE DATABASE OPENWEATHER; USE SCHEMA GOLD;\nCALL OPENWEATHER.GOLD.SP_LOAD_GOLD_INCREMENTAL();\n",
 										"type": "Expression"
 									}
 								}
