@@ -573,6 +573,40 @@
 							],
 							"scriptBlockExecutionTimeout": "02:00:00"
 						}
+					},
+					{
+						"name": "Call_SP_Analysis_Gold",
+						"description": "call store procedure for merging the transformed rows into gold layer with 3 hours tumbling window picking the first file",
+						"type": "Script",
+						"dependsOn": [
+							{
+								"activity": "Call_SP_Clean_Silver",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"linkedServiceName": {
+							"referenceName": "Snowflake_cindy",
+							"type": "LinkedServiceReference"
+						},
+						"typeProperties": {
+							"scripts": [
+								{
+									"type": "Query",
+									"text": "USE WAREHOUSE OPENWEATHER_WH;\nUSE DATABASE OPENWEATHER_DB;\nUSE SCHEMA GOLD;\nCALL GOLD.STORE_WEATHER_ANALYSIS();"
+								}
+							],
+							"scriptBlockExecutionTimeout": "02:00:00"
+						}
 					}
 				],
 				"policy": {
