@@ -638,7 +638,7 @@
 							"scripts": [
 								{
 									"type": "Query",
-									"text": "USE WAREHOUSE OPENWEATHER_WH;\nUSE DATABASE OPENWEATHER_DB;\nUSE SCHEMA GOLD;\nCALL GOLD.STORE_WEATHER_ANALYSIS();"
+									"text": "USE WAREHOUSE OPENWEATHER_WH;\nUSE DATABASE OPENWEATHER_DB;\nUSE SCHEMA GOLD;\nCALL GOLD.SP_ANALYSIS_WEATHER_GOLD();"
 								}
 							],
 							"scriptBlockExecutionTimeout": "02:00:00"
