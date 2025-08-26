@@ -1086,7 +1086,6 @@
 					},
 					{
 						"name": "Call_SP_Analysis_Gold",
-						"description": "call store procedure for merging the transformed rows into gold layer with 3 hours tumbling window picking the first file",
 						"type": "Script",
 						"dependsOn": [
 							{
@@ -1112,7 +1111,7 @@
 							"scripts": [
 								{
 									"type": "Query",
-									"text": "USE WAREHOUSE OPENWEATHER_WH;\nUSE DATABASE OPENWEATHER_DB;\nUSE SCHEMA GOLD;\nCALL GOLD.SP_ANALYSIS_WEATHER_GOLD();"
+									"text": "USE WAREHOUSE OPENWEATHER_WH;\nUSE DATABASE OPENWEATHER_DB;\nUSE SCHEMA GOLD;\ncall GOLD.SP_ANALYSIS_WEATHER_GOLD();"
 								}
 							],
 							"scriptBlockExecutionTimeout": "02:00:00"
