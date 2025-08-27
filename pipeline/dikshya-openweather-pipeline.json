@@ -154,7 +154,7 @@
 				}
 			},
 			{
-				"name": "LoadWeatherRaw",
+				"name": "RefrestExternalMetadata",
 				"description": "Refresh metadata of weather_raw_ext external table, and insert rows into Weather_raw bronze table",
 				"type": "Script",
 				"dependsOn": [
@@ -182,7 +182,43 @@
 						{
 							"type": "Query",
 							"text": {
-								"value": "@concat(\n  'ALTER EXTERNAL TABLE OPENWEATHER.BRONZE.WEATHER_RAW_EXT REFRESH; ',\n  'CALL OPENWEATHER.BRONZE.SP_INGEST_WEATHER_RAW(''', pipeline().RunId, ''',''', pipeline().Pipeline, ''');'\n)\n",
+								"value": "ALTER EXTERNAL TABLE OPENWEATHER.BRONZE.WEATHER_RAW_EXT REFRESH;\n",
+								"type": "Expression"
+							}
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
+			},
+			{
+				"name": "LoadWeatherRaw",
+				"type": "Script",
+				"dependsOn": [
+					{
+						"activity": "RefrestExternalMetadata",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "snowkflake_openweather_db",
+					"type": "LinkedServiceReference"
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "Query",
+							"text": {
+								"value": "CALL OPENWEATHER.BRONZE.SP_INGEST_WEATHER_RAW(\n  '@{pipeline().RunId}',\n  '@{pipeline().Pipeline}'\n);\n",
 								"type": "Expression"
 							}
 						}
@@ -218,7 +254,7 @@
 						{
 							"type": "Query",
 							"text": {
-								"value": "USE DATABASE OPENWEATHER; USE SCHEMA SILVER;\nCALL OPENWEATHER.SILVER.SP_APPLY_WEATHER_CLEAN();",
+								"value": "USE DATABASE OPENWEATHER; USE SCHEMA SILVER;\nCALL OPENWEATHER.SILVER.SP_APPLY_WEATHER_CLEAN(\n  '@{pipeline().RunId}',\n  '@{pipeline().Pipeline}'\n);\n",
 								"type": "Expression"
 							}
 						}
