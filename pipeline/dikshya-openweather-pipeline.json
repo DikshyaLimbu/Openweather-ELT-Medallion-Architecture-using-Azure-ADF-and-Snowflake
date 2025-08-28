@@ -254,7 +254,7 @@
 						{
 							"type": "Query",
 							"text": {
-								"value": "USE DATABASE OPENWEATHER; USE SCHEMA SILVER;\nCALL OPENWEATHER.SILVER.SP_APPLY_WEATHER_CLEAN(\n  '@{pipeline().RunId}',\n  '@{pipeline().Pipeline}'\n);\n",
+								"value": "CALL OPENWEATHER.SILVER.SP_APPLY_WEATHER_CLEAN(\n  '@{pipeline().RunId}',\n  '@{pipeline().Pipeline}'\n);\n",
 								"type": "Expression"
 							}
 						}
