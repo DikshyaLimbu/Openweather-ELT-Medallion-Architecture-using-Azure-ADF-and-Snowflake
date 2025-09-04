@@ -21,7 +21,7 @@
 				"frequency": "Hour",
 				"interval": 3,
 				"startTime": "2025-08-02T13:00:00",
-				"endTime": "2025-09-15T02:25:00",
+				"endTime": "2025-09-04T18:00:00",
 				"timeZone": "AUS Eastern Standard Time"
 			}
 		}
