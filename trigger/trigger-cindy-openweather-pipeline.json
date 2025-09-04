@@ -3,7 +3,7 @@
 	"properties": {
 		"description": "Schedule the pipeline to run every 3 hours.",
 		"annotations": [],
-		"runtimeState": "Started",
+		"runtimeState": "Stopped",
 		"pipelines": [
 			{
 				"pipelineReference": {
