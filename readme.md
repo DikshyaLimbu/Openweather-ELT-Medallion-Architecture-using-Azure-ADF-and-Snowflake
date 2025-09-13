@@ -1,1 +1,1 @@
-Initialized by Azure Data Factory!
+A data engineering project using the OpenWeather API, focused on building an incremental ingestion pipeline into Snowflake and modeling the data into a gold standard.
